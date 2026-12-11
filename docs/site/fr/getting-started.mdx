@@ -1,0 +1,58 @@
+---
+title: Bien démarrer
+description: Installez le paquet, affichez une icône et réglez les valeurs par défaut de toute l’application avec un seul provider.
+order: 1
+---
+
+## Installation
+
+<PackageManagerTabs command="add" args="@getnothing/icons" />
+
+En attendant la publication sur npm, installez l’archive jointe à la
+[dernière GitHub Release](https://github.com/getnothing/icons/releases/latest).
+
+## Afficher une icône
+
+Chaque icône est un export nommé, `<Name>Icon`. Les imports statiques sont compatibles avec le tree-shaking : un bundle
+ne contient que les icônes qu’il utilise, et chaque module d’icône ne contient que ses six styles.
+
+```tsx
+import { GearIcon } from '@getnothing/icons';
+
+export function Settings() {
+  return (
+    <button aria-label="Settings">
+      <GearIcon />
+    </button>
+  );
+}
+```
+
+Un import direct du module fonctionne aussi : `import { GearIcon } from '@getnothing/icons/icons/gear'`.
+
+## Régler les valeurs par défaut une fois
+
+`IconProvider` règle le style, la taille et l’épaisseur de trait de toutes les icônes qu’il contient. Les providers
+imbriqués héritent de ce qu’ils ne règlent pas, et les props d’une icône l’emportent.
+
+```tsx
+import { CopyIcon, GearIcon, IconProvider } from '@getnothing/icons';
+
+export function Toolbar() {
+  return (
+    <IconProvider variant="regular" size={24}>
+      <GearIcon />
+      <CopyIcon variant="duotone" />
+    </IconProvider>
+  );
+}
+```
+
+## Styles
+
+Six styles, au choix avec `variant` : `thin`, `light`, `regular` (par défaut), `bold`, `fill` et `duotone`. Le second
+ton de duotone est `currentColor` à l’opacité de `--nt-icon-duotone-opacity` (`0.2` par défaut).
+
+Les dessins sont des contours remplis, pas de vrais traits : changez la graisse avec `variant`, pas avec `strokeWidth`.
+
+Parcourez-les toutes dans le [catalogue](/catalog/).

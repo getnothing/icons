@@ -1,0 +1,56 @@
+---
+title: Uso
+description: Props, iconos dinámicos cargados por nombre, accesibilidad, renderizado en el servidor y metadatos de los iconos.
+order: 2
+---
+
+## Props
+
+Cada icono acepta las props nativas de SVG, incluida `ref`, además de estas:
+
+| Prop          | Tipo                                                  | Por defecto                                |
+| ------------- | ----------------------------------------------------- | ------------------------------------------ |
+| `variant`     | `thin \| light \| regular \| bold \| fill \| duotone` | El provider más cercano, después `regular` |
+| `size`        | `number \| string`                                    | El provider más cercano, después `1em`     |
+| `color`       | `string`                                              | `currentColor`                             |
+| `title`       | `string`                                              | Ninguno: el icono es decorativo            |
+| `strokeWidth` | `strokeWidth` de SVG                                  | El provider más cercano                    |
+
+`width` y `height` tienen prioridad sobre `size`. La clase base es `nt-icon`, y `data-variant` expone el estilo resuelto.
+
+## Iconos dinámicos
+
+Cuando el nombre viene de los datos, `Icon` de `@getnothing/icons/dynamic` solo carga el módulo de ese icono:
+
+```tsx
+import { Icon, type IconName } from '@getnothing/icons/dynamic';
+
+const name: IconName = 'gear';
+
+<Icon name={name} title="Settings" variant="fill" fallback={<span aria-hidden="true" />} />;
+```
+
+Se suspende mientras carga: `fallback` se renderiza entretanto, y el renderizado en streaming en el servidor envía el
+dibujo terminado. Un nombre desconocido lanza `Unknown icon: <name>`: valida con los metadatos los nombres que vienen
+de fuera. Si el nombre se conoce en tiempo de build, usa mejor un import estático.
+
+## Accesibilidad
+
+- Un icono sin `title` es decorativo: `aria-hidden="true"`. Pon el nombre accesible en el botón o el enlace que
+  decora.
+- Un `title` no vacío lo convierte en imagen: `role="img"` y un `<title>`. Úsalo en los iconos que transmiten
+  significado por sí solos.
+- Los iconos heredan el color del texto, colores del sistema incluidos, así que respetan el modo forced-colors.
+  Ninguno está animado.
+
+## Renderizado en el servidor
+
+Los iconos leen el provider mediante un hook, así que llevan `'use client'`; los Server Components pueden importarlos.
+Se renderizan con `renderToString` sin globales del navegador, con cada icono probado en cada estilo. Los iconos
+dinámicos necesitan un renderizador con streaming para enviar el dibujo en lugar del fallback.
+
+## Metadatos
+
+`@getnothing/icons/metadata.json` lista todos los iconos: `name`, `componentName`, `category`, `tags`, `source`,
+`license` y `variants`. El [catálogo](/catalog/) se genera a partir de él. Los dibujos vienen de
+[Phosphor Icons](https://phosphoricons.com) (MIT).
