@@ -3,7 +3,7 @@
   <h1>nothing icons</h1>
   <p><strong>1,512 icons in six styles, as React components that render on the server.</strong></p>
   <p>Thin, light, regular, bold, fill and duotone: 9,072 drawings, tree-shakable, one provider for the whole app.</p>
-  <p><a href="https://getnothing.github.io/icons/">Website</a> · <a href="https://getnothing.github.io/icons/getting-started/">Docs</a> · <a href="https://getnothing.github.io/icons/catalog/">Catalog</a> · <a href="https://github.com/getnothing/icons/releases">Changelog</a></p>
+  <p><a href="https://icons.getnothing.dev/">Website</a> · <a href="https://icons.getnothing.dev/getting-started/">Docs</a> · <a href="https://icons.getnothing.dev/catalog/">Catalog</a> · <a href="https://github.com/getnothing/icons/releases">Changelog</a></p>
 
 [![Release](https://img.shields.io/github/v/release/getnothing/icons?color=0e5a85)](https://github.com/getnothing/icons/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-44474a)](LICENSE)
