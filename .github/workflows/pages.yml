@@ -16,3 +16,6 @@ jobs:
     with:
       path: packages/icons
       filter: '@getnothing/icons'
+      # Built by @getnothing/docs from docs.config.ts: docs/site and the icon catalog. Turbo has already built icons.
+      docs: true
+      output: dist/site

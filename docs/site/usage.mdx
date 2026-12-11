@@ -1,0 +1,54 @@
+---
+title: Usage
+description: Props, dynamic icons by name, accessibility, server rendering and metadata.
+order: 2
+---
+
+## Props
+
+Every icon accepts the native SVG props, `ref` included, plus these:
+
+| Prop          | Type                                                  | Default                              |
+| ------------- | ----------------------------------------------------- | ------------------------------------ |
+| `variant`     | `thin \| light \| regular \| bold \| fill \| duotone` | The nearest provider, then `regular` |
+| `size`        | `number \| string`                                    | The nearest provider, then `1em`     |
+| `color`       | `string`                                              | `currentColor`                       |
+| `title`       | `string`                                              | None: the icon is decorative         |
+| `strokeWidth` | SVG `strokeWidth`                                     | The nearest provider                 |
+
+`width` and `height` override `size`. The base class is `nt-icon`, and `data-variant` exposes the resolved style.
+
+## Dynamic icons
+
+When the name comes from data, `Icon` from `@getnothing/icons/dynamic` loads only that icon's module:
+
+```tsx
+import { Icon, type IconName } from '@getnothing/icons/dynamic';
+
+const name: IconName = 'gear';
+
+<Icon name={name} title="Settings" variant="fill" fallback={<span aria-hidden="true" />} />;
+```
+
+It suspends while loading: `fallback` renders meanwhile, and streaming server rendering sends the finished drawing. An
+unknown name throws `Unknown icon: <name>`: validate names from outside against the metadata. When the name is known
+at build time, prefer a static import.
+
+## Accessibility
+
+- An icon without `title` is decorative: `aria-hidden="true"`. Put the accessible name on the button or link it
+  decorates.
+- A non-empty `title` makes it an image: `role="img"` and a `<title>`. Use it for icons that carry meaning alone.
+- Icons inherit the text colour, system colours included, so they follow forced-colors mode. None animate.
+
+## Server rendering
+
+Icons read the provider through a hook, so they carry `'use client'`; Server Components can import them. They render
+with `renderToString` without browser globals, every icon in every style tested. Dynamic icons need a streaming
+renderer to send the drawing instead of the fallback.
+
+## Metadata
+
+`@getnothing/icons/metadata.json` lists every icon: `name`, `componentName`, `category`, `tags`, `source`,
+`license` and `variants`. The [catalog](/catalog/) is built from it. The drawings come from
+[Phosphor Icons](https://phosphoricons.com) (MIT).
