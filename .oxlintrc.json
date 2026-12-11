@@ -1,4 +1,4 @@
 {
   "extends": ["./node_modules/@getnothing/oxlint/oxlintrc.json"],
-  "ignorePatterns": [".generated/**", "staging/**"]
+  "ignorePatterns": [".generated/**", "staging/**", "docs.config.ts", "docs/site/**"]
 }

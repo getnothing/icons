@@ -1,0 +1,58 @@
+---
+title: Getting started
+description: Install the package, render an icon and set defaults for the whole app with one provider.
+order: 1
+---
+
+## Install
+
+<PackageManagerTabs command="add" args="@getnothing/icons" />
+
+Until the npm release, install the tarball attached to the
+[latest GitHub Release](https://github.com/getnothing/icons/releases/latest).
+
+## Render an icon
+
+Every icon is a named export, `<Name>Icon`. Static imports are tree-shakable: a bundle holds only the icons it uses,
+and each icon module holds only its own six styles.
+
+```tsx
+import { GearIcon } from '@getnothing/icons';
+
+export function Settings() {
+  return (
+    <button aria-label="Settings">
+      <GearIcon />
+    </button>
+  );
+}
+```
+
+A direct module import works too: `import { GearIcon } from '@getnothing/icons/icons/gear'`.
+
+## Set defaults once
+
+`IconProvider` sets the style, size and stroke width of every icon below it. Nested providers inherit what they do not
+set, and an icon's own props win.
+
+```tsx
+import { CopyIcon, GearIcon, IconProvider } from '@getnothing/icons';
+
+export function Toolbar() {
+  return (
+    <IconProvider variant="regular" size={24}>
+      <GearIcon />
+      <CopyIcon variant="duotone" />
+    </IconProvider>
+  );
+}
+```
+
+## Styles
+
+Six styles, chosen with `variant`: `thin`, `light`, `regular` (the default), `bold`, `fill` and `duotone`. Duotone's
+second tone is `currentColor` at the opacity of `--nt-icon-duotone-opacity` (default `0.2`).
+
+The drawings are filled outlines, not live strokes: change the weight with `variant`, not `strokeWidth`.
+
+Browse them all in the [catalog](/catalog/).
