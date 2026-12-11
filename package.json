@@ -44,7 +44,7 @@
   },
   "scripts": {
     "build": "node scripts/build.ts",
-    "check-types": "node scripts/build.ts && tsc -p tsconfig.json",
+    "check-types": "tsc -p tsconfig.json",
     "test": "vitest run",
     "lint": "oxlint",
     "format": "oxfmt",
