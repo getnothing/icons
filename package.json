@@ -1,8 +1,22 @@
 {
   "name": "@getnothing/icons",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
+  "description": "1,512 icons in six coherent styles (thin, light, regular, bold, fill, duotone) as tree-shakable React 19 components.",
+  "keywords": [
+    "getnothing",
+    "icons",
+    "phosphor",
+    "react",
+    "svg"
+  ],
+  "homepage": "https://getnothing.github.io/icons/",
+  "bugs": "https://github.com/getnothing/icons/issues",
   "license": "MIT",
+  "author": "Théo BIET",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getnothing/icons.git"
+  },
   "files": [
     "dist",
     "README.md",
@@ -25,21 +39,36 @@
     },
     "./metadata.json": "./dist/metadata.json"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "node scripts/build.ts",
     "check-types": "node scripts/build.ts && tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "changeset": "changeset"
   },
   "devDependencies": {
-    "@getnothing/typescript": "workspace:*",
+    "@changesets/cli": "^3.1.0",
+    "@getnothing/oxfmt": "^0.1.0",
+    "@getnothing/oxlint": "^0.1.0",
+    "@getnothing/typescript": "^0.1.0",
     "@phosphor-icons/core": "2.1.1",
     "@testing-library/react": "16.3.3",
+    "@types/node": "^26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "jsdom": "31.1.0",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "rolldown": "1.4.0",
+    "typescript": "^7.0.2",
     "vitest": "5.1.2"
   },
   "peerDependencies": {

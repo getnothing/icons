@@ -1,12 +1,23 @@
-# Nothing UI icons
+# nothing icons
 
-A private build package for the Nothing UI runtime: **1,512 icons, each in six styles** (9,072 drawings).
-All published artwork comes from Phosphor 2.1.1. Two incomplete supplemental candidates remain in `staging/`.
-No runtime dependency; React 19 is the only peer dependency.
+**1,512 icons, each in six styles** (thin, light, regular, bold, fill, duotone: 9,072 drawings) as React 19
+components. Static named imports are tree-shakable, one provider sets the style for a whole app, and every icon
+renders on the server. Part of [getnothing](https://github.com/getnothing); the styled components of
+[nothing ui](https://github.com/getnothing/ui) use them.
+
+All published artwork comes from Phosphor 2.1.1 (MIT). Two incomplete supplemental candidates remain in `staging/`:
+an icon is published only once it exists in every style. No runtime dependency; React 19 is the only peer.
+
+## Install
+
+```sh
+pnpm add @getnothing/icons
+```
+
+Until the npm release, install the tarball attached to the
+[latest GitHub Release](https://github.com/getnothing/icons/releases/latest).
 
 ## Usage
-
-Inside the workspace:
 
 ```tsx
 import { GearIcon, CopyIcon, IconProvider } from '@getnothing/icons';
@@ -23,8 +34,7 @@ export function Toolbar() {
 }
 ```
 
-The orchestrator publishes this package's output as `@getnothing/ui/icons`; the private package itself is
-not released to npm. Static named imports are tree-shakable. A direct module import is also available:
+Static named imports are tree-shakable. A direct module import is also available:
 
 ```tsx
 import { GearIcon } from '@getnothing/icons/icons/gear';
@@ -94,7 +104,7 @@ Each generated icon calls `useIconContext`, so it carries `'use client'`, as doe
 The shared SVG renderer and types do not use hooks and stay directive-free. TypeScript preserves these boundaries.
 This deliberately favors provider-driven style changes over a separate provider-free RSC-only API. Server Components
 may import these client components. Ordinary React server rendering works without browser globals and is tested for
-every icon and every style. No Next.js integration test is included in this private package.
+every icon and every style. No Next.js integration test is included yet.
 
 Static icons work with `renderToString` and `renderToStaticMarkup`. Dynamic icons suspend: use React streaming SSR
 for their resolved artwork; non-streaming renderers emit the fallback. The icons do not animate and inherit the
@@ -111,15 +121,14 @@ Phosphor's copy glyph, and `GearIcon` draws its gear.
 
 ## Build and verification
 
-Use the repository's Node 26 and pnpm 12 toolchain:
+Develop inside [getnothing/monorepo](https://github.com/getnothing/monorepo) (Node 26, pnpm 12), where this
+repository is the `packages/icons` submodule:
 
 ```sh
-pnpm install
 pnpm --filter @getnothing/icons build
 pnpm --filter @getnothing/icons test
 pnpm --filter @getnothing/icons check-types
-pnpm lint
-pnpm format:check
+pnpm --filter @getnothing/icons lint
 ```
 
 The generator reads the pinned `@phosphor-icons/core@2.1.1` devDependency offline after install. It validates every
@@ -153,4 +162,4 @@ retains only that icon's geometry. Rolldown is a devDependency used only for thi
 
 Published glyphs and catalog metadata: Phosphor (MIT). Staging references: Lucide (ISC, with its upstream Feather
 attribution) and Tabler (MIT). Complete upstream license and copyright texts are in `THIRD_PARTY_NOTICES.md`, copied
-from the repository root into the package and build output. Staging SVGs are not included in `dist` or package files.
+into the package and build output. Staging SVGs are not included in `dist` or package files.
