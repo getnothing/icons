@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { createHash } from 'node:crypto';
-import { readFile, readdir } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { expect, it } from 'vitest';
@@ -9,8 +10,7 @@ import metadata from '../dist/metadata.json';
 import { generate, packageRoot } from '../scripts/generate.ts';
 import staging from '../staging/manifest.json';
 
-async function generationHash() {
-  const root = join(packageRoot, '.generated');
+async function generationHash(root: string) {
   const files = (await readdir(root, { recursive: true, withFileTypes: true }))
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath, entry.name))
@@ -23,10 +23,15 @@ async function generationHash() {
   return hash.digest('hex');
 }
 
+// Regenerates into a temporary directory: the build's .generated/ may be read by other tasks running alongside.
 it('regenerates byte-identical source and metadata', async () => {
-  const before = await generationHash();
-  await generate();
-  expect(await generationHash()).toBe(before);
+  const output = await mkdtemp(join(tmpdir(), 'icons-generate-'));
+  try {
+    await generate(output);
+    expect(await generationHash(output)).toBe(await generationHash(join(packageRoot, '.generated')));
+  } finally {
+    await rm(output, { recursive: true, force: true });
+  }
 });
 
 it('keeps incomplete supplemental icons out of every published surface', async () => {
