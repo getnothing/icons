@@ -1,6 +1,6 @@
 {
   "name": "@getnothing/icons",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "1,512 icons in six coherent styles (thin, light, regular, bold, fill, duotone) as tree-shakable React 19 components.",
   "keywords": [
     "getnothing",
