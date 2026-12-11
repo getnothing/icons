@@ -11,7 +11,7 @@
 
   .site-specimen-row {
     display: grid;
-    grid-template-columns: 5rem repeat(6, 2.5rem);
+    grid-template-columns: 4.5rem repeat(6, minmax(1.75rem, 2.5rem));
     align-items: center;
   }
 
