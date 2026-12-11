@@ -1,0 +1,152 @@
+@layer nothing.docs {
+  .icons-demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--nt-space-4);
+  }
+
+  .icons-demo-styles {
+    justify-self: start;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .icons-demo-styles .nt-tabs-list {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .icons-demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--nt-space-3) var(--nt-space-4);
+  }
+
+  .icons-demo-search {
+    flex: 1 1 14rem;
+    min-width: 0;
+  }
+
+  .icons-demo-count,
+  .icons-demo-px {
+    color: var(--nt-text-muted);
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .icons-demo-size {
+    display: flex;
+    align-items: center;
+    gap: var(--nt-space-2);
+  }
+
+  .icons-demo-px {
+    min-width: 5ch;
+    color: var(--nt-text);
+    text-align: center;
+  }
+
+  .icons-demo-panel {
+    min-width: 0;
+  }
+
+  .icons-demo-panel:focus-visible {
+    outline: var(--nt-focus-ring);
+    outline-offset: var(--nt-focus-ring-offset);
+  }
+
+  /* The wall: as many columns as the size allows, scrolling past a fixed height so 48 px stays a bench. */
+  .icons-demo-wall {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--icons-demo-size) + var(--nt-space-3)), 1fr));
+    gap: var(--nt-space-1);
+    max-height: 19.5rem;
+    padding: var(--nt-space-2);
+    overflow-y: auto;
+    border: var(--nt-border-width) solid var(--nt-border);
+    border-radius: var(--nt-radius-surface);
+    background: var(--nt-surface-subtle);
+    scrollbar-width: thin;
+  }
+
+  .icons-demo-cell {
+    display: grid;
+    height: calc(var(--icons-demo-size) + var(--nt-space-3));
+    place-items: center;
+    padding: 0;
+    border: var(--nt-border-width) solid transparent;
+    border-radius: var(--nt-radius-control);
+    background: none;
+    color: var(--nt-text);
+    cursor: pointer;
+  }
+
+  .icons-demo-cell:hover {
+    background: var(--nt-surface-hover);
+  }
+
+  .icons-demo-cell[data-highlighted] {
+    border-color: var(--nt-border-strong);
+    background: var(--nt-surface);
+    color: var(--nt-primary-text);
+  }
+
+  .icons-demo-cell:focus-visible {
+    outline: var(--nt-focus-ring);
+    outline-offset: calc(var(--nt-focus-ring-width) * -1);
+  }
+
+  .icons-demo-empty {
+    margin: 0;
+    padding: var(--nt-space-6) var(--nt-space-4);
+    border: var(--nt-border-width) dashed var(--nt-border-strong);
+    border-radius: var(--nt-radius-surface);
+    color: var(--nt-text-muted);
+    font-size: var(--nt-text-sm);
+    text-align: center;
+  }
+
+  .icons-demo-empty a {
+    color: var(--nt-primary-text);
+  }
+
+  .icons-demo .icons-demo-readout {
+    margin: 0;
+  }
+
+  /* The JSX line can be longer than the screen is wide: its label above, the code wrapped below. */
+  .icons-demo-readout .icons-demo-jsx {
+    flex-direction: column;
+    gap: var(--nt-space-0-5);
+  }
+
+  .icons-demo-jsx code {
+    font: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  /* One authored motion: a new style sweeps across the wall, icon after icon. */
+  @media (prefers-reduced-motion: no-preference) {
+    .icons-demo-cell {
+      animation: icons-demo-redraw 320ms var(--nt-ease-out) backwards;
+      animation-delay: calc(var(--icons-demo-index) * 9ms);
+    }
+
+    @keyframes icons-demo-redraw {
+      from {
+        opacity: 0.2;
+        scale: 0.6;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .icons-demo-cell[data-highlighted] {
+      border-color: Highlight;
+    }
+  }
+}
