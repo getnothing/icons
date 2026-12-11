@@ -71,6 +71,11 @@ export default {
   project: 'icons',
   title: 'nothing icons',
   tagline: '1,512 icons in six styles, as React components that render on the server.',
+  seo: {
+    title: 'nothing icons — 1,512 React icons in six styles',
+    description:
+      '1,512 icons in thin, light, regular, bold, fill and duotone, as React components rendered on the server, with no runtime dependencies. Search the catalog.',
+  },
   repo: 'getnothing/icons',
   version: { from: 'package.json' },
   contentDir: 'docs/site',
@@ -88,6 +93,11 @@ export default {
   translations: {
     fr: {
       tagline: '1 512 icônes en six styles, sous forme de composants React rendus côté serveur.',
+      seo: {
+        title: 'nothing icons — 1 512 icônes React en six styles',
+        description:
+          '1 512 icônes en six styles (thin, light, regular, bold, fill, duotone), en composants React rendus côté serveur, sans dépendance à l’exécution.',
+      },
       nav: translate(nav, [{ label: 'Documentation' }, { label: 'Catalogue' }, { label: 'Versions' }]),
       home: {
         actions: translate(actions, [{ label: 'Bien démarrer' }, { label: 'Catalogue' }]),
@@ -137,6 +147,11 @@ export default {
     },
     es: {
       tagline: '1512 iconos en seis estilos, como componentes de React que se renderizan en el servidor.',
+      seo: {
+        title: 'nothing icons — 1512 iconos de React en seis estilos',
+        description:
+          '1512 iconos en seis estilos (thin, light, regular, bold, fill, duotone), como componentes de React renderizados en el servidor y sin dependencias en ejecución.',
+      },
       nav: translate(nav, [{ label: 'Documentación' }, { label: 'Catálogo' }, { label: 'Versiones' }]),
       home: {
         actions: translate(actions, [{ label: 'Empezar' }, { label: 'Catálogo' }]),
