@@ -11,8 +11,7 @@ import { parseSvg } from './svg.ts';
 export const packageRoot = resolve(import.meta.dirname, '..');
 const sourceRoot = resolve(dirname(fileURLToPath(import.meta.resolve('@phosphor-icons/core'))), '..');
 
-export async function generate() {
-  const output = join(packageRoot, '.generated');
+export async function generate(output = join(packageRoot, '.generated')) {
   await rm(output, { recursive: true, force: true });
   await mkdir(join(output, 'icons'), { recursive: true });
   for (const file of await readdir(join(packageRoot, 'src'))) {
