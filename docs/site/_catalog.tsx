@@ -1,5 +1,6 @@
 'use client';
 
+import { useI18n } from '@getnothing/docs';
 import { Icon, type IconName } from '@getnothing/icons/dynamic';
 import {
   Button,
@@ -26,6 +27,98 @@ export interface IconMeta {
   variants: string[];
 }
 
+// The catalog's words in each language. Icon names, tags and style names stay English, as `metadata.json` and the
+// `variant` prop write them; so do the example searches, since the search reads those tags. A category's label falls
+// back to its id.
+const en = {
+  copied: 'Copied',
+  copyName: 'Copy name',
+  copyJsx: 'Copy JSX',
+  copySvg: 'Copy SVG',
+  search: 'Search',
+  placeholder: 'arrow, chat, money…',
+  category: 'Category',
+  allCategories: 'All categories',
+  categories: {} as Partial<Record<string, string>>,
+  count: (count: number) => (count === 1 ? '1 icon' : `${count.toLocaleString('en-US')} icons`),
+  style: 'Style',
+  grid: (style: string) => `Icons, ${style}`,
+  more: 'Show more icons',
+};
+type Copy = typeof en;
+
+const fr: Copy = {
+  copied: 'Copié',
+  copyName: 'Copier le nom',
+  copyJsx: 'Copier le JSX',
+  copySvg: 'Copier le SVG',
+  search: 'Rechercher',
+  placeholder: 'arrow, chat, money…',
+  category: 'Catégorie',
+  allCategories: 'Toutes les catégories',
+  categories: {
+    arrows: 'Flèches',
+    brand: 'Marques',
+    commerce: 'Commerce',
+    communications: 'Communication',
+    design: 'Design',
+    editor: 'Édition de texte',
+    finances: 'Finances',
+    games: 'Jeux',
+    'health-wellness': 'Santé et bien-être',
+    'maps-travel': 'Cartes et voyages',
+    media: 'Médias',
+    nature: 'Nature',
+    objects: 'Objets',
+    office: 'Bureau',
+    people: 'Personnes',
+    system: 'Système',
+    'technology-development': 'Technologie et développement',
+    weather: 'Météo',
+  },
+  count: (count) => `${count.toLocaleString('fr-FR')} ${count < 2 ? 'icône' : 'icônes'}`,
+  style: 'Style',
+  grid: (style) => `Icônes, ${style}`,
+  more: 'Afficher plus d’icônes',
+};
+
+const es: Copy = {
+  copied: 'Copiado',
+  copyName: 'Copiar el nombre',
+  copyJsx: 'Copiar el JSX',
+  copySvg: 'Copiar el SVG',
+  search: 'Buscar',
+  placeholder: 'arrow, chat, money…',
+  category: 'Categoría',
+  allCategories: 'Todas las categorías',
+  categories: {
+    arrows: 'Flechas',
+    brand: 'Marcas',
+    commerce: 'Comercio',
+    communications: 'Comunicación',
+    design: 'Diseño',
+    editor: 'Edición de texto',
+    finances: 'Finanzas',
+    games: 'Juegos',
+    'health-wellness': 'Salud y bienestar',
+    'maps-travel': 'Mapas y viajes',
+    media: 'Multimedia',
+    nature: 'Naturaleza',
+    objects: 'Objetos',
+    office: 'Oficina',
+    people: 'Personas',
+    system: 'Sistema',
+    'technology-development': 'Tecnología y desarrollo',
+    weather: 'Clima',
+  },
+  count: (count) => `${count.toLocaleString('es-ES')} ${count === 1 ? 'icono' : 'iconos'}`,
+  style: 'Estilo',
+  grid: (style) => `Iconos, ${style}`,
+  more: 'Mostrar más iconos',
+};
+
+const COPY = { en, fr, es };
+
 const STYLES = ['thin', 'light', 'regular', 'bold', 'fill', 'duotone'] as const;
 type Style = (typeof STYLES)[number];
 /** Icons rendered at once: the first batch is prerendered, the next ones load as the reader scrolls. */
@@ -37,6 +130,7 @@ function matches(icon: IconMeta, query: string): boolean {
 }
 
 function CopyButton({ label, text }: { label: string; text: () => string }) {
+  const copy = COPY[useI18n().locale];
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -54,12 +148,13 @@ function CopyButton({ label, text }: { label: string; text: () => string }) {
         );
       }}
     >
-      {copied ? 'Copied' : label}
+      {copied ? copy.copied : label}
     </Button>
   );
 }
 
 function IconCard({ icon, style }: { icon: IconMeta; style: Style }) {
+  const copy = COPY[useI18n().locale];
   const drawing = useRef<HTMLSpanElement>(null);
   const jsx = style === 'regular' ? `<${icon.componentName} />` : `<${icon.componentName} variant="${style}" />`;
   return (
@@ -89,9 +184,9 @@ function IconCard({ icon, style }: { icon: IconMeta; style: Style }) {
             {icon.category} · {icon.tags.slice(0, 6).join(', ')}
           </p>
           <div className="site-icon-actions">
-            <CopyButton label="Copy name" text={() => icon.name} />
-            <CopyButton label="Copy JSX" text={() => jsx} />
-            <CopyButton label="Copy SVG" text={() => drawing.current?.innerHTML ?? ''} />
+            <CopyButton label={copy.copyName} text={() => icon.name} />
+            <CopyButton label={copy.copyJsx} text={() => jsx} />
+            <CopyButton label={copy.copySvg} text={() => drawing.current?.innerHTML ?? ''} />
           </div>
         </PopoverContent>
       </Popover>
@@ -101,8 +196,17 @@ function IconCard({ icon, style }: { icon: IconMeta; style: Style }) {
 
 /** Every icon in every style: search, a style switch, a category filter and copy actions. */
 export default function Catalog({ metadata }: { metadata: { default: IconMeta[] } }) {
+  const { locale } = useI18n();
+  const copy = COPY[locale];
   const icons = metadata.default;
-  const categories = useMemo(() => [...new Set(icons.map((icon) => icon.category))].sort(), [icons]);
+  // In alphabetical order of what the reader sees: the label in the page's language.
+  const categories = useMemo(
+    () =>
+      [...new Set(icons.map((icon) => icon.category))]
+        .map((id) => ({ id, label: COPY[locale].categories[id] ?? id }))
+        .sort((a, b) => a.label.localeCompare(b.label, locale)),
+    [icons, locale],
+  );
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const [style, setStyle] = useState<Style>('regular');
@@ -135,36 +239,36 @@ export default function Catalog({ metadata }: { metadata: { default: IconMeta[] 
     <div className="site-catalog">
       <div className="site-catalog-filters">
         <Field>
-          <FieldLabel>Search</FieldLabel>
+          <FieldLabel>{copy.search}</FieldLabel>
           <Input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="arrow, chat, money…"
+            placeholder={copy.placeholder}
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="site-category">Category</FieldLabel>
+          <FieldLabel htmlFor="site-category">{copy.category}</FieldLabel>
           <select
             id="site-category"
             className="site-select"
             value={category}
             onChange={(event) => setCategory(event.target.value)}
           >
-            <option value="">All categories</option>
-            {categories.map((name) => (
-              <option key={name} value={name}>
-                {name}
+            <option value="">{copy.allCategories}</option>
+            {categories.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
               </option>
             ))}
           </select>
         </Field>
       </div>
       <p role="status" className="site-catalog-count">
-        {found.length === 1 ? '1 icon' : `${found.length.toLocaleString('en-US')} icons`}
+        {copy.count(found.length)}
       </p>
       <Tabs value={style} onValueChange={(value) => setStyle(value as Style)}>
-        <TabsList aria-label="Style">
+        <TabsList aria-label={copy.style}>
           {STYLES.map((name) => (
             <TabsTrigger key={name} value={name}>
               {name[0]?.toUpperCase()}
@@ -175,7 +279,7 @@ export default function Catalog({ metadata }: { metadata: { default: IconMeta[] 
         {STYLES.map((name) => (
           <TabsContent key={name} value={name}>
             {name === style && (
-              <ul className="site-icon-grid" aria-label={`Icons, ${name}`}>
+              <ul className="site-icon-grid" aria-label={copy.grid(name)}>
                 {shown.map((icon) => (
                   <IconCard key={icon.name} icon={icon} style={name} />
                 ))}
@@ -187,7 +291,7 @@ export default function Catalog({ metadata }: { metadata: { default: IconMeta[] 
       {shown.length < found.length && (
         <div ref={sentinel} className="site-catalog-more">
           <Button variant="outline" onClick={() => setLimit((current) => current + BATCH)}>
-            Show more icons
+            {copy.more}
           </Button>
         </div>
       )}

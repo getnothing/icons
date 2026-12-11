@@ -1,5 +1,6 @@
 // The home's live demo, an icon bench: forty real components on one wall, switched between the six styles and
 // resized live. The wall is prerendered SVG; the readout gives the JSX of the icon under the pointer or the focus.
+import { useI18n } from '@getnothing/docs';
 import {
   AcornIcon,
   AnchorIcon,
@@ -61,8 +62,75 @@ import {
 const STYLES = ['thin', 'light', 'regular', 'bold', 'fill', 'duotone'] as const;
 type Style = (typeof STYLES)[number];
 const SIZES = [16, 20, 24, 32, 40, 48] as const;
-/** `dist/metadata.json` holds 1,512 entries, each with the six styles. */
-const LIBRARY = '1,512 icons';
+
+// The bench's words in each language. Icon names, style names and the JSX stay English; so do the example searches,
+// since the search reads the English tags of `dist/metadata.json`.
+const en = {
+  /** `dist/metadata.json` holds 1,512 entries, each with the six styles. */
+  library: '1,512 icons',
+  wall: (style: string) => `Icons, ${style}`,
+  empty: (query: string, library: string): ReactNode => (
+    <>
+      Nothing on this bench matches “{query}”. The <a href="catalog/">catalog</a> searches all {library}.
+    </>
+  ),
+  style: 'Style',
+  search: 'Search the bench',
+  placeholder: 'weather, night, security…',
+  count: (found: number, total: number) => `${found} of ${total}`,
+  size: 'Size',
+  smaller: 'Smaller',
+  larger: 'Larger',
+  libraryLabel: 'Library',
+  icon: 'Icon',
+  copied: 'Copied',
+  copyHint: 'JSX · click to copy',
+};
+type Copy = typeof en;
+
+const fr: Copy = {
+  library: '1\u00a0512 icônes',
+  wall: (style) => `Icônes, ${style}`,
+  empty: (query, library) => (
+    <>
+      Aucune icône du banc ne correspond à « {query} ». Le <a href="catalog/">catalogue</a> cherche parmi les {library}.
+    </>
+  ),
+  style: 'Style',
+  search: 'Rechercher sur le banc',
+  placeholder: 'weather, night, security…',
+  count: (found, total) => `${found} sur ${total}`,
+  size: 'Taille',
+  smaller: 'Plus petit',
+  larger: 'Plus grand',
+  libraryLabel: 'Bibliothèque',
+  icon: 'Icône',
+  copied: 'Copié',
+  copyHint: 'JSX · cliquez pour copier',
+};
+
+const es: Copy = {
+  library: '1512 iconos',
+  wall: (style) => `Iconos, ${style}`,
+  empty: (query, library) => (
+    <>
+      Ningún icono del banco coincide con «{query}». El <a href="catalog/">catálogo</a> busca entre los {library}.
+    </>
+  ),
+  style: 'Estilo',
+  search: 'Buscar en el banco',
+  placeholder: 'weather, night, security…',
+  count: (found, total) => `${found} de ${total}`,
+  size: 'Tamaño',
+  smaller: 'Más pequeño',
+  larger: 'Más grande',
+  libraryLabel: 'Biblioteca',
+  icon: 'Icono',
+  copied: 'Copiado',
+  copyHint: 'JSX · haz clic para copiar',
+};
+
+const COPY = { en, fr, es };
 
 /** The bench: name and searchable words (category, then tags) as `dist/metadata.json` gives them. */
 const BENCH: Array<[ComponentType<IconProps>, string, string]> = [
@@ -133,6 +201,7 @@ function Wall({
   onCurrent: (name: string) => void;
   onCopy: (name: string) => void;
 }) {
+  const text = COPY[useI18n().locale];
   // One tab stop for the whole wall: the arrow keys move between icons (APG toolbar, wrapped on rows).
   const [active, setActive] = useState(0);
   const wall = useRef<HTMLDivElement>(null);
@@ -162,7 +231,7 @@ function Wall({
     <div
       ref={wall}
       role="toolbar"
-      aria-label={`Icons, ${style}`}
+      aria-label={text.wall(style)}
       className="icons-demo-wall"
       style={{ '--icons-demo-size': `${size}px` } as CSSProperties}
       onKeyDown={move}
@@ -191,6 +260,7 @@ function Wall({
 }
 
 export default function Demo() {
+  const text = COPY[useI18n().locale];
   const [style, setStyle] = useState<Style>('regular');
   const [step, setStep] = useState(3);
   const [query, setQuery] = useState('');
@@ -216,11 +286,7 @@ export default function Demo() {
     );
   };
 
-  let wall: ReactNode = (
-    <p className="icons-demo-empty">
-      Nothing on this bench matches “{query.trim()}”. The <a href="catalog/">catalog</a> searches all {LIBRARY}.
-    </p>
-  );
+  let wall: ReactNode = <p className="icons-demo-empty">{text.empty(query.trim(), text.library)}</p>;
   if (found.length > 0) {
     wall = <Wall icons={found} style={style} size={size} current={current} onCurrent={setPointed} onCopy={copy} />;
   }
@@ -234,7 +300,7 @@ export default function Demo() {
       size="sm"
     >
       <div className="icons-demo-styles" data-nd-part="1">
-        <TabsList aria-label="Style">
+        <TabsList aria-label={text.style}>
           {STYLES.map((name) => (
             <TabsTrigger key={name} value={name}>
               {name}
@@ -245,26 +311,22 @@ export default function Demo() {
 
       <div className="icons-demo-controls">
         <Field className="icons-demo-search">
-          <FieldLabel>Search the bench</FieldLabel>
+          <FieldLabel>{text.search}</FieldLabel>
           <div data-nd-part="2">
             <Input
               type="search"
               size="sm"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="weather, night, security…"
+              placeholder={text.placeholder}
               startSlot={<MagnifyingGlassIcon aria-hidden />}
-              endSlot={
-                <output className="icons-demo-count">
-                  {found.length} of {BENCH.length}
-                </output>
-              }
+              endSlot={<output className="icons-demo-count">{text.count(found.length, BENCH.length)}</output>}
             />
           </div>
         </Field>
-        <div className="icons-demo-size" data-nd-part="3" role="group" aria-label="Size">
+        <div className="icons-demo-size" data-nd-part="3" role="group" aria-label={text.size}>
           <IconButton
-            aria-label="Smaller"
+            aria-label={text.smaller}
             size="sm"
             variant="outline"
             tone="neutral"
@@ -276,7 +338,7 @@ export default function Demo() {
           </IconButton>
           <output className="icons-demo-px">{size} px</output>
           <IconButton
-            aria-label="Larger"
+            aria-label={text.larger}
             size="sm"
             variant="outline"
             tone="neutral"
@@ -303,23 +365,23 @@ export default function Demo() {
 
       <dl className="nd-readout icons-demo-readout" data-nd-part="5">
         <div>
-          <dt>Style</dt>
+          <dt>{text.style}</dt>
           <dd>{style}</dd>
         </div>
         <div>
-          <dt>Size</dt>
+          <dt>{text.size}</dt>
           <dd>{size} px</dd>
         </div>
         <div>
-          <dt>Library</dt>
-          <dd>{LIBRARY}</dd>
+          <dt>{text.libraryLabel}</dt>
+          <dd>{text.library}</dd>
         </div>
         <div>
-          <dt>Icon</dt>
+          <dt>{text.icon}</dt>
           <dd>{current || '—'}</dd>
         </div>
         <div className="icons-demo-jsx">
-          <dt aria-live="polite">{copied ? 'Copied' : 'JSX · click to copy'}</dt>
+          <dt aria-live="polite">{copied ? text.copied : text.copyHint}</dt>
           <dd>
             <code>{current ? jsx(current, style, size) : '—'}</code>
           </dd>

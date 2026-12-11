@@ -1,0 +1,41 @@
+---
+title: Visión general
+description: 1512 iconos en seis estilos, como componentes de React que también se renderizan en el servidor.
+sidebar_label: Visión general
+order: 0
+---
+
+import '../_site.css';
+import { BellIcon, ChatCircleIcon, GearIcon, HeartIcon, LightningIcon, MagnifyingGlassIcon } from '@getnothing/icons';
+
+export const styles = ['thin', 'light', 'regular', 'bold', 'fill', 'duotone'];
+export const sample = [GearIcon, BellIcon, HeartIcon, LightningIcon, ChatCircleIcon, MagnifyingGlassIcon];
+
+1512 iconos, cada uno dibujado en seis estilos: 9072 dibujos como componentes de React compatibles con tree-shaking, con
+un solo provider para toda la app. Heredan el color del texto, se renderizan en el servidor y siguen las reglas de
+WAI-ARIA para imágenes.
+
+<div className="site-specimen" role="img" aria-label="Seis iconos dibujados en los seis estilos, una fila por estilo">
+  {styles.map((style) => (
+    <div key={style} className="site-specimen-row">
+      <span className="site-specimen-name">{style}</span>
+      {sample.map((Glyph, index) => (
+        <Glyph key={index} variant={style} size={28} />
+      ))}
+    </div>
+  ))}
+</div>
+
+<PackageManagerTabs command="add" args="@getnothing/icons" />
+
+```tsx
+import { GearIcon } from '@getnothing/icons';
+
+<button aria-label="Settings">
+  <GearIcon variant="bold" />
+</button>;
+```
+
+- [Primeros pasos](./getting-started.mdx): la instalación, el provider, los tamaños y los estilos.
+- [Uso](./usage.mdx): las props, los iconos dinámicos, la accesibilidad y el renderizado en el servidor.
+- [Catálogo](/catalog/): todos los iconos, con búsqueda y botones para copiar.
